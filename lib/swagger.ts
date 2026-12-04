@@ -11,8 +11,8 @@ const swaggerOptions: Options = {
       description:
         "Documentação OpenAPI 3.0.3 da API completa da Plataforma Quark (Landing Page, Painel Administrativo, CMS do Blog, gerenciamento de notícias Quark na Mídia, armazenamento de imagens no AWS S3, autenticação por sessão JWT em PostgreSQL e envio de e-mails de contato via AWS SES). Projeto desenvolvido em 2024 durante o Programa MedioTec da FACEPE (Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco), que associou a ETE Porto Digital à Plataforma Quark. Créditos: Caio Tenório e Gabriel Vedova.",
       contact: {
-        name: "Plataforma Quark (Caio Tenório & Gabriel Vedova)",
-        url: "https://github.com/caiomta/quark",
+        name: "Plataforma Quark",
+        url: "https://plataformaquark.com",
         email: "comercial@escolahappen.com.br",
       },
     },

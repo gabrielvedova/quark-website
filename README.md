@@ -344,5 +344,5 @@ eb deploy
 
 Projeto desenvolvido em **2024** durante o **Programa MedioTec da FACEPE** (Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco), que associou a **ETE Porto Digital** à **Plataforma Quark**.
 
-- **Caio Tenório** — Arquitetura Back-end, APIs REST, Autenticação/Sessões, Prisma ORM, AWS S3/SES, Swagger/OpenAPI e recuperação do painel completo ([GitHub](https://github.com/caiomta) / [LinkedIn](https://linkedin.com/in/caiotdearaujo))
+- **Caio Tenório** — Arquitetura Back-end, APIs REST, Autenticação/Sessões, Prisma ORM, AWS S3/SES, Swagger/OpenAPI e recuperação do painel completo ([GitHub](https://github.com/caiomta) / [LinkedIn](https://linkedin.com/in/caiomta))
 - **Gabriel Vedova** — Desenvolvimento Front-end, Landing Page e Componentes de Interface ([GitHub](https://github.com/gabrielvedova) / [LinkedIn](https://linkedin.com/in/gabrielvedova))
