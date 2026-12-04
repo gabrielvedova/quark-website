@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import "./Menu.css";
 import { IoMenuOutline } from "react-icons/io5";
 import { IoIosClose } from "react-icons/io";
-import getImageUrl from "@/lib/images";
+import getImageUrl from "@/lib/site-images";
 
 export default function Menu() {
   // Menu fix to scroll to the top of the page

@@ -1,4 +1,4 @@
-import getImageUrl from "@/lib/images";
+import getImageUrl from "@/lib/site-images";
 import "./styles.css";
 
 export const metadata = {

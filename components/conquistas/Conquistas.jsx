@@ -5,7 +5,7 @@ import styles from "./Conquistas.module.css";
 import Slide from "../slide/Slide";
 import Enrollment from "../inscricao/Enrollment";
 import "@/app/styles.css";
-import getImageUrl from "@/lib/images";
+import getImageUrl from "@/lib/site-images";
 
 export default function Conquistas() {
   const [isFormsOpen, setForms] = useState(false);
