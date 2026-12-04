@@ -1,8 +1,10 @@
-# Plataforma Quark — Landing Page
+# Plataforma Quark — Website, Painel Administrativo & API
 
-Landing page oficial da **Plataforma Quark**, uma plataforma educacional focada no ensino e desenvolvimento de **habilidades comportamentais (*soft skills*)** para jovens, com o objetivo de ampliar a empregabilidade e preparar estudantes para o mercado de trabalho por meio de *microlearning*, gamificação, certificação por trilhas e conteúdos apoiados por IA Generativa.
+Aplicação full-stack em **Next.js 15 (App Router)** composta pela **landing page oficial da Plataforma Quark**, **painel administrativo completo**, **CMS de Blog com editor rico (Slate)**, **gerenciador de notícias (*Quark na Mídia*)**, **armazenamento de mídias no Amazon S3**, **autenticação por sessão JWT em PostgreSQL** e **documentação interativa Swagger / OpenAPI 3.0.3**.
 
-> **Contexto Institucional:** Este projeto foi desenvolvido em **2024** durante o **Programa MedioTec da FACEPE** (Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco), iniciativa que associou a **ETE Porto Digital** à **Plataforma Quark**.
+> **Contexto Institucional:** Projeto desenvolvido em **2024** durante o **Programa MedioTec da FACEPE** (Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco), que associou a **ETE Porto Digital** à **Plataforma Quark**.
+>
+> **Nota de Portfólio (`caiomta/quark`):** Este fork recupera integralmente o painel administrativo, o CMS do blog e toda a arquitetura de API back-end desenvolvidos durante o projeto — os quais haviam sido removidos antes da entrega final no repositório original (`gabrielvedova/quark-website`) — preservando simultaneamente todas as melhorias visuais e funcionais implementadas posteriormente na landing page.
 
 ---
 
@@ -17,74 +19,119 @@ Landing page oficial da **Plataforma Quark**, uma plataforma educacional focada 
 
 ## Sumário
 
-- [Visão Geral e Seções da Landing Page](#visão-geral-e-seções-da-landing-page)
-- [Arquitetura e Tecnologias Utilizadas](#arquitetura-e-tecnologias-utilizadas)
-- [Módulos Internos (`lib/`)](#módulos-internos-lib)
+- [Funcionalidades](#funcionalidades)
+  - [Landing Page Pública](#1-landing-page-pública)
+  - [Painel Administrativo e CMS](#2-painel-administrativo-e-cms)
+- [Arquitetura, Banco de Dados e Segurança](#arquitetura-banco-de-dados-e-segurança)
+  - [Stack Tecnológica](#stack-tecnológica)
+  - [Modelagem Prisma / PostgreSQL](#modelagem-prisma--postgresql)
+  - [Autenticação e Sessões](#autenticação-e-sessões)
+  - [Estratégia de Imagens (CDN vs. AWS S3)](#estratégia-de-imagens-cdn-vs-aws-s3)
+  - [Módulos Internos (`lib/`)](#módulos-internos-lib)
 - [Estrutura de Diretórios](#estrutura-de-diretórios)
 - [Documentação da API e Swagger](#documentação-da-api-e-swagger)
 - [Configuração e Execução Local](#configuração-e-execução-local)
+  - [Bootstrap do Primeiro Administrador](#bootstrap-do-primeiro-administrador)
 - [Deploy em Produção (AWS Elastic Beanstalk)](#deploy-em-produção-aws-elastic-beanstalk)
-- [Créditos e Contexto do Projeto](#créditos-e-contexto-do-projeto)
+- [Créditos](#créditos)
 
 ---
 
-## Visão Geral e Seções da Landing Page
+## Funcionalidades
 
-A página principal (`app/page.jsx`) organiza a jornada do visitante em seções sequenciais, todas com responsividade para desktop e dispositivos móveis:
+### 1. Landing Page Pública
 
 | Seção / Componente | Arquivo | Âncora | Descrição |
 | :--- | :--- | :--- | :--- |
-| **Menu de Navegação** | `components/menu/Menu.jsx` | `#menu` | Barra de navegação fixa/responsiva com menu hambúrguer para mobile e *smooth scroll* que compensa automaticamente a altura da barra superior ao navegar pelas âncoras. |
-| **Hero / Quem Somos** | `components/home/Home.jsx` | `#QuemSomos` | Apresentação da proposta de valor (*"Melhorando a empregabilidade de jovens através do desenvolvimento de habilidades comportamentais"*), botões oficiais para **Google Play** e **App Store**, além de carrossel de telas do aplicativo. |
-| **Diferenciais Quark** | `components/diferenciais/Diferenciais.jsx` | `#Diferenciais` | Destaca os três pilares da plataforma: **Metodologia** (*microlearning*, gamificação e múltiplos formatos), **Certificados** (emitidos ao concluir cada trilha) e **IA Generativa** (personalização de conteúdo). |
-| **Depoimentos** | `components/depoimentos/Depoimentos.jsx` | `#Depoimentos` | Player incorporado do YouTube com vídeo institucional e carrossel responsivo (`react-slick`) exibindo relatos de estudantes de instituições parceiras (Embarque Digital, ETEMAC, ADS, SI). |
-| **Perguntas Frequentes** | `components/perguntas/Perguntas.jsx` | — | Seção *"Dúvidas?"* em formato de acordeão interativo respondendo como contratar a Quark, público indicado e canais de contato. |
-| **Quark em Números** | `components/conquistas/Conquistas.jsx` | — | Painel de métricas de impacto (**+60 municípios**, **+40.000 alunos**, **+60.000 certificados** e **+120.000 horas consumidas**), carrossel visual e botão **"Fale com a gente"** que abre o modal de contato. |
-| **Formulário de Contato** | `components/inscricao/Enrollment.jsx` | — | Modal acionado pelo botão CTA de contato. Possui validação client-side nos campos (`Nome`, `Telefone` com máscara automática `(XX) XXXX-XXXX` / `(XX) 9XXXX-XXXX`, `E-mail`, `Instituição` e `Motivo`), controle de submissão e integração `POST /api/fale-conosco`. |
-| **Quark na Mídia** | `components/blog/Blog.jsx` | `#Blog` | Carrossel de cards clicáveis com matérias, cases e reconhecimentos na mídia (Bom Dia PE, UNICAP, TOP 100 Brasil, Distrito e Amcham). |
-| **Clientes e Parceiros** | `components/patrocinio/Patrocinio.jsx` | `#Clientes` | Grade com logotipos de clientes e parceiros institucionais (CESAR, Embarque Digital, Governo de Pernambuco, IFPE, IFSertãoPE, IJCPM, Porto Digital, Rede Cidadã, Sebrae PE, Senac, SOFTEX e UNINOVO), carregados dinamicamente a partir das chaves `parceiros/*` em `lib/images.ts`. |
-| **Carrossel Reutilizável** | `components/slide/Slide.jsx` | — | Wrapper de `react-slick` com *autoplay* e destaque de slide central, reutilizado em `Home` e `Conquistas`. |
+| **Menu** | `components/menu/Menu.jsx` | `#menu` | Barra de navegação responsiva com menu hambúrguer mobile e *smooth scroll* compensando a altura do cabeçalho. |
+| **Home (Hero)** | `components/home/Home.jsx` | `#QuemSomos` | Proposta de valor voltada à empregabilidade jovem via *soft skills*, links para Google Play / App Store e carrossel de telas. |
+| **Diferenciais** | `components/diferenciais/Diferenciais.jsx` | `#Diferenciais` | Apresentação dos pilares: **Metodologia** (*microlearning*, gamificação, múltiplos formatos), **Certificados** e **IA Generativa**. |
+| **Depoimentos** | `components/depoimentos/Depoimentos.jsx` | `#Depoimentos` | Player YouTube incorporado e carrossel responsivo de depoimentos de alunos (Embarque Digital, ETEMAC, ADS, SI). |
+| **Perguntas (FAQ)** | `components/perguntas/Perguntas.jsx` | — | Acordeão interativo sobre contratação, público-alvo e canais de atendimento. |
+| **Quark em Números** | `components/conquistas/Conquistas.jsx` | — | Métricas de alcance (**+60 municípios**, **+40.000 alunos**, **+60.000 certificados**, **+120.000 horas**) e botão **"Fale com a gente"**. |
+| **Fale Conosco** | `components/inscricao/Enrollment.jsx` | — | Modal com validação client-side, máscara automática de telefone brasileiro e envio para `POST /api/fale-conosco` (AWS SES). |
+| **Quark na Mídia** | `components/blog/Blog.jsx` | `#Blog` | Carrossel dinâmico alimentado por `GET /api/quark-na-midia`, exibindo cards clicáveis com título, descrição, miniatura e data formatada em `pt-BR`. |
+| **Clientes e Parceiros** | `components/patrocinio/Patrocinio.jsx` | `#Clientes` | Grade com logotipos de instituições parceiras carregados a partir de `lib/site-images.ts`. |
+| **Carrossel Reutilizável** | `components/slide/Slide.jsx` | — | Componente genérico sobre `react-slick` usado em `Home` e `Conquistas`. |
+
+### 2. Painel Administrativo e CMS
+
+Todas as rotas sob `/admin/*` são protegidas por `app/admin/layout.jsx` (`isAdminAuthenticated()`), redirecionando visitantes sem sessão ativa para `/login`.
+
+| Rota | Descrição |
+| :--- | :--- |
+| `/login` | Autenticação de administradores (`POST /api/login`). Usuários já autenticados são redirecionados para `/admin`. |
+| `/admin` | Redireciona para `/admin/quark-na-midia`. |
+| `/admin/quark-na-midia` | Listagem, busca (`SearchBar`), criação (`/admin/quark-na-midia/novo`), edição (`/admin/quark-na-midia/editar/[id]`) e exclusão de manchetes exibidas na landing page. |
+| `/admin/blog` | CMS completo de postagens com filtro entre publicadas e rascunhos (`FilterPosts`), pesquisa por título/conteúdo/autor, arquivamento/publicação e exclusão. |
+| `/admin/blog/posts/novo` | Criação de artigos com upload de miniatura e editor rico **Slate** (`TextEditor`) com negrito, itálico, sublinhado, tachado, citações, listas, links e incorporação de imagens enviadas ao S3. |
+| `/admin/blog/posts/[id]` | Edição de postagens existentes com carregamento via `GET /api/blog/posts?id={id}` e confirmação via `PopUp`. |
+| `/admin/meu-perfil` | Edição de nome, cargo e foto de perfil do administrador autenticado (`GET` / `PUT` / `DELETE /api/admin`). |
+| `/admin/meu-perfil/alterar-senha` | Alteração de senha com verificação da senha atual e regras de complexidade (`PATCH /api/admin/change-password`). |
+| `/admin/meu-perfil/alterar-username` | Alteração de username com verificação de senha e unicidade (`PATCH /api/admin/change-username`). |
+| `/admin/novo` | Cadastro de novos administradores (`POST /api/admin`). |
+| `/admin/logout` | Encerramento da sessão ativa (`POST /api/logout`) e redirecionamento para `/login`. |
 
 ---
 
-## Arquitetura e Tecnologias Utilizadas
+## Arquitetura, Banco de Dados e Segurança
 
-A aplicação utiliza o **Next.js App Router** combinando componentes React (`JSX`) no front-end e Route Handlers em **TypeScript** no back-end, sem necessidade de banco de dados relacional.
+### Stack Tecnológica
 
-### Stack Principal
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Front-end & Framework** | Next.js `^15.0.0` (App Router), React `^18.2.0`, TypeScript `^5`, CSS Modules, Tailwind CSS `^3.4.1`, `react-slick`, `react-icons`, `date-fns` |
+| **Editor Rico & Sanitização** | `slate` (`0.112.0`), `slate-dom` (`0.111.0`), `slate-history` (`0.110.3`), `slate-react` (`0.112.0`), `dompurify`, `jsdom` |
+| **Back-end & Validação** | Next.js Route Handlers, `zod` (`^3.23.8`), `file-type` (`^19.6.0`), `lru-cache` (`^11.0.2`), `server-only` |
+| **Banco de Dados & Auth** | PostgreSQL + Prisma ORM (`@prisma/client` / `prisma`), `argon2` (`^0.41.1`), `jose` (`^5.10.0`) |
+| **Serviços AWS** | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `@aws-sdk/client-ses` |
+| **Documentação OpenAPI** | `swagger-jsdoc` (`^6.3.0`), `swagger-ui-react` (`^5.36.0`) |
 
-| Categoria | Tecnologia / Biblioteca | Versão | Finalidade |
-| :--- | :--- | :--- | :--- |
-| **Framework Full-stack** | Next.js (App Router) | `^15.0.0` | Renderização SSR/SSG, roteamento de páginas e API Route Handlers. |
-| **Biblioteca de UI** | React / React DOM | `^18.2.0` / `^18.3.1` | Construção da interface modular e interatividade no cliente. |
-| **Linguagem** | TypeScript / JavaScript | `^5` | Tipagem estática nas rotas da API, utilitários `lib/` e configuração. |
-| **Validação de Dados** | Zod | `^3.23.8` | Validação rigorosa do payload de contato em `POST /api/fale-conosco`. |
-| **Envio de E-mails** | `@aws-sdk/client-ses` | `^3.709.0` | Integração com Amazon Simple Email Service (AWS SES) para envio das solicitações de contato. |
-| **Rate Limiting** | `lru-cache` | `^11.0.2` | Controle de taxa em memória por endereço IP nas chamadas da API. |
-| **Carrosséis e Ícones** | `react-slick`, `slick-carousel`, `react-icons` | `^0.30.2`, `^1.8.1`, `^5.3.0` | Carrosséis responsivos e iconografia da interface. |
-| **Estilização** | CSS Modules + CSS Global + Tailwind CSS | `^3.4.1` | Estilização isolada por componente e estilos globais. |
-| **Documentação de API** | `swagger-jsdoc`, `swagger-ui-react` | `^6.3.0`, `^5.36.0` | Geração da especificação OpenAPI 3.0.3 e interface interativa Swagger UI. |
-| **Qualidade de Código** | ESLint + `eslint-config-next` + Prettier | `^9.17.0` / `15.0.1` | Padronização sintática e verificação estática. |
+### Modelagem Prisma / PostgreSQL
 
-### Estratégia de Imagens e Ativos
+Definida em [`prisma/schema.prisma`](prisma/schema.prisma):
 
-- Os arquivos originais de imagens estão armazenados em `public/` (incluindo subpasta `public/parceiros/`) como referência local.
-- Em tempo de execução, `lib/images.ts` resolve cada chave de imagem para o CDN oficial da plataforma:
-  `https://cdn.plataformaquark.com/public-assets/site/<arquivo>`.
+- **`Admin`**: `id` (UUID), `username` (único), `name`, `role`, `password` (hash Argon2), `profilePictureKey`, relações `posts` e `sessions`.
+- **`Session`**: `id` (UUID), `adminId` (FK com `onDelete: Cascade`), `expiresAt` (expiração de 7 dias).
+- **`Post`**: `id` (autoincrement), `title`, `content` (HTML), `miniatureKey`, `authorId` (FK), `published` (boolean), `lastEditedAt`, relação `postContentImages`.
+- **`PostContentImage`**: `imageKey` (PK), `postId` (FK com `onDelete: Cascade`) — rastreia imagens incorporadas ao conteúdo HTML do post para limpeza automática no S3 ao editar/excluir.
+- **`Headline`**: `id` (autoincrement), `title`, `description`, `miniatureKey`, `publishingDate`, `url` — alimenta a seção **Quark na Mídia**.
 
----
+### Autenticação e Sessões
 
-## Módulos Internos (`lib/`)
+1. `POST /api/login` verifica o hash Argon2 da senha e cria um registro `Session` no PostgreSQL válido por 7 dias.
+2. O ID e a expiração da sessão são assinados em um JWT `HS256` (`jose`) com `SESSION_SECRET` e armazenados no cookie **`session`** (`httpOnly: true`, `secure: true`, `sameSite: "lax"`, `path: "/"`).
+3. As rotas protegidas utilizam `adminAuthApiMiddleware` (`lib/auth.ts`), enquanto `GET /api/blog/posts` utiliza `protectUnpublishedPosts` (permitindo acesso público apenas quando `published=true`).
+4. As sessões expiradas são limpas automaticamente em `lib/session.ts`.
+
+### Estratégia de Imagens (CDN vs. AWS S3)
+
+- **Ativos institucionais da landing page (`lib/site-images.ts`):** resolve chaves estáticas (logos, parceiros, banners) para o CDN `https://cdn.plataformaquark.com/public-assets/site/<arquivo>`, mantendo cópias de referência em `public/`.
+- **Mídias dinâmicas do CMS (`lib/images.ts` + `/api/images` + `/api/images/raw/[key]`):** uploads em Base64 validados via `file-type` (JPEG, PNG, WEBP ou GIF até 10 MB) são enviados ao bucket `S3_BUCKET_NAME`. Miniaturas usam URLs pré-assinadas com validade de 24h (`GET /api/images?key=...`), e imagens incorporadas no HTML dos posts são servidas via `/api/images/raw/{key}`.
+
+### Módulos Internos (`lib/`)
 
 | Arquivo | Responsabilidade |
 | :--- | :--- |
-| `lib/email.ts` | Monta o corpo HTML e dispara o e-mail de solicitação de contato via `SendEmailCommand` do Amazon SES para `process.env.CONTACT_RECIPIENT_ADDRESS`, lançando `EmailSendingError` em caso de falha. |
-| `lib/ses.ts` | Cria e reutiliza um singleton do cliente `SES` (`@aws-sdk/client-ses`) em `globalThis` fora do ambiente de produção. |
-| `lib/rate-limiter.ts` | Instancia um `LRUCache<string, number>` (`max: 1000` entradas, `ttl: 60_000` ms) e expõe `isRateLimited(key, limit)` para limitar requisições por IP. |
-| `lib/responses.ts` | Define a classe `ConventionalResponse` (estendendo `Response`), padronizando retornos JSON (`200`, `201`, `204`, `400`, `401`, `404`, `409`, `429`, `500`) nos formatos `{ data }`, `{ message }` ou `{ error }`. |
-| `lib/errors.ts` | Catálogo de classes de erro customizadas da aplicação (como `EmailSendingError`). |
-| `lib/images.ts` | Mapeamento tipado de todas as chaves de mídia (banners, números, parceiros e matérias) e função `getImageUrl(imageKey)`. |
-| `lib/swagger.ts` | Configuração central da especificação **OpenAPI 3.0.3** com `swagger-jsdoc`, lendo as anotações `@swagger` em `app/api/**/*.ts`. |
+| `lib/admin.ts` | CRUD de administradores, busca de perfil e gerenciamento de foto no S3. |
+| `lib/auth.ts` | Middlewares `adminAuthApiMiddleware`, `protectUnpublishedPosts` e `restrictAccessMiddleware`. |
+| `lib/change-password.ts` | Verificação de senha atual via Argon2 e atualização de senha. |
+| `lib/change-username.ts` | Alteração de username com checagem de conflito e senha. |
+| `lib/definitions.ts` | Tipos TypeScript compartilhados (`Post`, `Headline`). |
+| `lib/email.ts` | Envio de e-mails HTML do formulário de contato via AWS SES (`CONTACT_RECIPIENT_ADDRESS`). |
+| `lib/errors.ts` | Classes de erro de domínio (autenticação, validação, S3, SES). |
+| `lib/images.ts` | Operações no Amazon S3 (`getImage`, `getImageBlob`, `uploadImage`, `moveImage`, `deleteImage`). |
+| `lib/login.ts` / `lib/logout.ts` | Fluxos de login (Argon2 + criação de sessão) e logout. |
+| `lib/posts.ts` | CRUD de postagens do Blog, extração de imagens Base64 via `JSDOM` e sincronização com S3. |
+| `lib/prisma.ts` | Singleton do `PrismaClient`. |
+| `lib/quark-na-midia.ts` | CRUD de manchetes (`Headline`) e sincronização de miniaturas no S3. |
+| `lib/rate-limiter.ts` | Rate limiting em memória com `LRUCache` (`max: 1000`, `ttl: 60s`). |
+| `lib/responses.ts` | Classe `ConventionalResponse` padronizando respostas JSON/204. |
+| `lib/s3.ts` / `lib/ses.ts` | Singletons dos clientes AWS S3 e AWS SES. |
+| `lib/session.ts` | Criação, leitura, validação JWT e remoção de sessões no PostgreSQL. |
+| `lib/site-images.ts` | Mapeamento de URLs estáticas do CDN da Quark. |
+| `lib/swagger.ts` | Definição OpenAPI 3.0.3 e schemas consolidados pelo `swagger-jsdoc`. |
+| `lib/utils.ts` | Gerador de chaves únicas (`generateUniqueFilename`) para objetos no S3. |
 
 ---
 
@@ -93,151 +140,90 @@ A aplicação utiliza o **Next.js App Router** combinando componentes React (`JS
 ```text
 quark-website/
 ├── app/
+│   ├── admin/
+│   │   ├── blog/
+│   │   │   ├── page.jsx                       # Listagem de posts do blog
+│   │   │   └── posts/
+│   │   │       ├── [id]/page.jsx              # Edição de post
+│   │   │       └── novo/page.jsx              # Novo post (Slate)
+│   │   ├── logout/page.jsx                    # Logout do painel
+│   │   ├── meu-perfil/
+│   │   │   ├── page.jsx                       # Edição de perfil
+│   │   │   ├── alterar-senha/page.jsx         # Alteração de senha
+│   │   │   └── alterar-username/page.jsx      # Alteração de username
+│   │   ├── novo/page.jsx                      # Cadastro de novo admin
+│   │   ├── quark-na-midia/
+│   │   │   ├── page.jsx                       # Gestão de manchetes
+│   │   │   ├── novo/page.jsx                  # Nova manchete
+│   │   │   └── editar/[id]/page.tsx           # Edição de manchete
+│   │   ├── layout.jsx                         # Guard de sessão autenticada
+│   │   └── page.jsx                           # Redirecionamento para /admin/quark-na-midia
 │   ├── api/
-│   │   ├── docs/
-│   │   │   └── route.ts             # GET /api/docs — Especificação OpenAPI 3.0.3 (JSON)
-│   │   └── fale-conosco/
-│   │       ├── route.ts             # POST e OPTIONS /api/fale-conosco (anotada com @swagger)
-│   │       └── schema.ts            # Schema de validação Zod (PostSchema)
-│   ├── api-docs/
-│   │   └── page.tsx                 # Página interativa do Swagger UI (/api-docs)
-│   ├── layout.jsx                   # Layout raiz (pt-br, favicon e metadados)
-│   ├── page.jsx                     # Landing page principal agregando todas as seções
-│   └── styles.css                   # Estilos globais e rodapé
+│   │   ├── admin/
+│   │   │   ├── route.ts                       # GET, POST, PUT, DELETE, OPTIONS
+│   │   │   ├── schema.ts
+│   │   │   ├── change-password/               # PATCH, OPTIONS
+│   │   │   └── change-username/               # PATCH, OPTIONS
+│   │   ├── blog/posts/                        # GET, POST, PUT, PATCH, DELETE, OPTIONS
+│   │   ├── docs/route.ts                      # GET /api/docs (OpenAPI 3.0.3 JSON)
+│   │   ├── fale-conosco/                      # POST, OPTIONS (AWS SES + rate limiter)
+│   │   ├── images/
+│   │   │   ├── route.ts                       # GET, POST, PUT, DELETE, OPTIONS (S3)
+│   │   │   ├── schema.ts
+│   │   │   └── raw/[key]/route.ts             # GET bytes brutos da imagem
+│   │   ├── login/                             # POST, OPTIONS
+│   │   ├── logout/                            # POST, OPTIONS
+│   │   └── quark-na-midia/                    # GET, POST, PUT, PATCH, DELETE, OPTIONS
+│   ├── api-docs/page.tsx                      # Interface Swagger UI (/api-docs)
+│   ├── login/                                 # Tela de login (/login)
+│   ├── layout.jsx                             # Layout raiz
+│   ├── page.jsx                               # Landing page principal
+│   └── styles.css                             # Estilos globais
 ├── components/
-│   ├── blog/                        # Seção "Quark na mídia"
-│   ├── conquistas/                  # Seção "Quark em Números" e gatilho do modal de contato
-│   ├── depoimentos/                 # Vídeo YouTube + carrossel de depoimentos
-│   ├── diferenciais/                # Seção de metodologia, certificados e IA generativa
-│   ├── home/                        # Hero inicial, lojas de aplicativos e carrossel
-│   ├── inscricao/                   # Modal "Fale com a gente" integrado à API
-│   ├── menu/                        # Barra de navegação responsiva com smooth scroll
-│   ├── patrocinio/                  # Grade de clientes e parceiros institucionais
-│   ├── perguntas/                   # Acordeão de dúvidas frequentes (FAQ)
-│   ├── slide/                       # Carrossel genérico reutilizável (react-slick)
-│   └── swagger/                     # Wrapper Client Component do Swagger UI
-├── lib/
-│   ├── email.ts                     # Envio de e-mails via AWS SES
-│   ├── errors.ts                    # Classes de erro customizadas
-│   ├── images.ts                    # Mapeamento e resolução de URLs do CDN
-│   ├── rate-limiter.ts              # Rate limiter em memória com LRUCache
-│   ├── responses.ts                 # Respostas HTTP padronizadas (ConventionalResponse)
-│   ├── ses.ts                       # Singleton do cliente AWS SES
-│   └── swagger.ts                   # Construtor da especificação OpenAPI 3.0.3
-├── public/                          # Imagens estáticas e logotipos de parceiros
-├── .eslintrc.json                   # Configuração do ESLint
-├── .prettierrc                      # Configuração do Prettier
-├── next.config.ts                   # Configuração do Next.js
-├── postcss.config.mjs               # Configuração do PostCSS
-├── tailwind.config.ts               # Configuração do Tailwind CSS
-├── tsconfig.json                    # Configuração do TypeScript
-├── package.json                     # Dependências e scripts NPM
-└── README.md                        # Documentação do projeto
+│   ├── admin/                                 # Componentes do painel (Blog, QuarkNaMidia, TextEditor, Login, etc.)
+│   ├── blog/                                  # Seção Quark na Mídia da landing page
+│   ├── conquistas/                            # Métricas e botão de contato
+│   ├── depoimentos/                           # Vídeo e carrossel de depoimentos
+│   ├── diferenciais/                          # Diferenciais Quark
+│   ├── home/                                  # Hero inicial
+│   ├── inscricao/                             # Modal "Fale com a gente"
+│   ├── menu/                                  # Navegação principal
+│   ├── patrocinio/                            # Clientes e parceiros
+│   ├── perguntas/                             # FAQ em acordeão
+│   ├── slide/                                 # Carrossel reutilizável
+│   └── swagger/                               # Wrapper Client Component do Swagger UI
+├── lib/                                       # Regras de negócio, Prisma, Auth, S3, SES, Swagger
+├── prisma/
+│   └── schema.prisma                          # Schema PostgreSQL / Prisma ORM
+├── public/                                    # Imagens de referência e logotipos de parceiros
+├── package.json
+└── README.md
 ```
 
 ---
 
 ## Documentação da API e Swagger
 
-A API possui documentação interativa no padrão **OpenAPI 3.0.3** gerada automaticamente a partir das anotações `@swagger` nas rotas em `app/api/**/*.ts`:
+Toda a API está documentada com anotações `@swagger` no padrão **OpenAPI 3.0.3**:
 
-- **Swagger UI (interface interativa):** [`/api-docs`](http://localhost:3000/api-docs)
+- **Swagger UI interativo:** [`/api-docs`](http://localhost:3000/api-docs)
 - **Especificação OpenAPI 3.0.3 (JSON):** [`/api/docs`](http://localhost:3000/api/docs)
 
-### Endpoints Disponíveis
+### Resumo dos 11 Endpoints
 
-#### 1. `POST /api/fale-conosco`
-
-Recebe os dados do formulário institucional *"Fale com a gente"*, valida com **Zod** (`app/api/fale-conosco/schema.ts`), aplica **rate limiting** e envia um e-mail HTML via **Amazon SES** para o endereço definido em `CONTACT_RECIPIENT_ADDRESS`.
-
-- **Rate limiting:** Máximo de **1 requisição por minuto por IP** (extraído do cabeçalho `x-forwarded-for`; fallback `"unknown"`), controlado em memória por `LRUCache` (`max: 1000`, `ttl: 60s`).
-
-##### Corpo da Requisição (`application/json`)
-
-| Campo | Tipo | Obrigatório | Regras de Validação (`PostSchema`) |
-| :--- | :--- | :--- | :--- |
-| `name` | `string` | Sim | Entre `3` e `100` caracteres; apenas letras (incluindo acentos) e espaços (`^[A-Za-zÀ-ÿ\u0100-\u017F\s]+$`). |
-| `email` | `string` | Sim | Formato de e-mail válido. |
-| `phoneNumber` | `string` | Sim | Padrão brasileiro `(XX) XXXX-XXXX` ou `(XX) 9XXXX-XXXX` (`^\(\d{2}\)\s9?\d{4}-\d{4}$`). |
-| `institution` | `string` | Sim | Entre `3` e `200` caracteres. |
-| `reason` | `string` | Não | Texto livre opcional descrevendo o motivo do contato. |
-
-##### Exemplo de Requisição (`curl`)
-
-```bash
-curl -X POST http://localhost:3000/api/fale-conosco \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Maria Silva",
-    "email": "maria.silva@instituicao.edu.br",
-    "phoneNumber": "(81) 99999-8888",
-    "institution": "ETE Porto Digital",
-    "reason": "Interesse em contratar a Plataforma Quark para nossos estudantes."
-  }'
-```
-
-##### Respostas
-
-- **`200 OK`** — E-mail enviado com sucesso:
-
-```json
-{
-  "message": "Informações enviadas com sucesso."
-}
-```
-
-- **`400 Bad Request`** — Erro de validação em um ou mais campos (`flattened.fieldErrors`):
-
-```json
-{
-  "error": {
-    "name": ["Nome deve ter pelo menos 3 caracteres."],
-    "email": ["Insira um e-mail válido."],
-    "phoneNumber": [
-      "O número de telefone deve seguir o padrão (XX) XXXX-XXXX or (XX) 9XXXX-XXXX."
-    ],
-    "institution": ["Instituição deve ter pelo menos 3 caracteres."]
-  }
-}
-```
-
-- **`429 Too Many Requests`** — IP excedeu o limite de 1 requisição por minuto:
-
-```json
-{
-  "message": "Muitas requisições."
-}
-```
-
-- **`500 Internal Server Error`** — Falha no Amazon SES (`EmailSendingError`) ou erro interno inesperado:
-
-```json
-{
-  "message": "Ocorreu um erro no envio do email."
-}
-```
-
----
-
-#### 2. `OPTIONS /api/fale-conosco`
-
-Retorna os métodos HTTP suportados pelo recurso `/api/fale-conosco`.
-
-- **`200 OK`:**
-
-```json
-{
-  "data": {
-    "methods": ["POST"]
-  }
-}
-```
-
----
-
-#### 3. `GET /api/docs`
-
-Retorna o documento OpenAPI 3.0.3 completo em JSON consumido pelo Swagger UI em `/api-docs`. Durante o `next build`, esta rota é pré-renderizada estaticamente (`export const dynamic = "force-static"`) para garantir que o arquivo JSON completo esteja disponível mesmo em ambientes *serverless* sem acesso aos fontes `.ts`.
+| Grupo | Rota | Métodos | Autenticação | Descrição |
+| :--- | :--- | :--- | :--- | :--- |
+| **Autenticação** | `/api/login` | `POST`, `OPTIONS` | Pública | Valida credenciais com Argon2 e emite cookie `session` (JWT). |
+| **Autenticação** | `/api/logout` | `POST`, `OPTIONS` | Cookie `session` | Remove a sessão no PostgreSQL e apaga o cookie. |
+| **Administradores** | `/api/admin` | `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS` | Cookie `session` | Consulta, cria, atualiza e remove contas administrativas e suas fotos no S3. |
+| **Administradores** | `/api/admin/change-password` | `PATCH`, `OPTIONS` | Cookie `session` | Altera a senha do administrador autenticado validando a senha atual. |
+| **Administradores** | `/api/admin/change-username` | `PATCH`, `OPTIONS` | Cookie `session` | Altera o username validando senha atual e unicidade. |
+| **Blog** | `/api/blog/posts` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` | `GET` público apenas para `published=true`; demais operações requerem cookie `session` | CRUD completo de postagens em HTML com sincronização automática de imagens Base64 embutidas no S3. |
+| **Quark na Mídia** | `/api/quark-na-midia` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` | `GET` público; escrita requer cookie `session` | CRUD das manchetes exibidas na landing page com upload/remoção de miniaturas no S3. |
+| **Imagens** | `/api/images` | `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS` | `GET` público; escrita requer cookie `session` | Gera URLs pré-assinadas (24h) e gerencia upload/movimentação/remoção de imagens no S3 (máx. 10 MB). |
+| **Imagens** | `/api/images/raw/{key}` | `GET` | Pública | Entrega os bytes brutos da imagem armazenada no S3 (usado nas tags `<img>` do blog). |
+| **Contato** | `/api/fale-conosco` | `POST`, `OPTIONS` | Pública (rate limit: 1 req/min/IP) | Valida dados do formulário institucional com Zod e envia e-mail HTML via AWS SES. |
+| **Documentação** | `/api/docs` | `GET` | Pública | Retorna a especificação OpenAPI 3.0.3 completa em JSON (pré-renderizada estaticamente no build). |
 
 ---
 
@@ -245,85 +231,103 @@ Retorna o documento OpenAPI 3.0.3 completo em JSON consumido pelo Swagger UI em 
 
 ### Pré-requisitos
 
-- **Node.js** (recomendado v20+)
-- **npm** (ou outro gerenciador compatível)
-- **Conta AWS com Amazon SES** configurado (para testar efetivamente o disparo de e-mails da rota `/api/fale-conosco`)
+- **Node.js** (v20+) e **npm**
+- **PostgreSQL** em execução
+- **Bucket Amazon S3** e **Amazon SES** configurados na AWS
 
 ### Passo a Passo
 
 1. Clone o repositório:
 
 ```bash
-git clone https://github.com/gabrielvedova/quark-website.git
-cd quark-website
+git clone https://github.com/caiomta/quark.git
+cd quark
 ```
 
-2. Instale as dependências:
+2. Instale as dependências (o script `postinstall` executa `prisma generate` automaticamente):
 
 ```bash
 npm install
 ```
 
-3. Crie um arquivo `.env` na raiz do projeto com as variáveis necessárias:
+3. Crie um arquivo `.env` na raiz do projeto:
 
 ```env
-CONTACT_RECIPIENT_ADDRESS=comercial@escolahappen.com.br
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=sua_access_key_id
-AWS_SECRET_ACCESS_KEY=sua_secret_access_key
+DATABASE_URL="postgresql://usuario:senha@localhost:5432/quark?schema=public"
+SESSION_SECRET="uma-chave-secreta-longa-e-aleatoria"
+S3_BUCKET_NAME="nome-do-seu-bucket-s3"
+CONTACT_RECIPIENT_ADDRESS="comercial@escolahappen.com.br"
+AWS_REGION="us-east-1"
+AWS_ACCESS_KEY_ID="sua_access_key_id"
+AWS_SECRET_ACCESS_KEY="sua_secret_access_key"
 ```
 
 ### Variáveis de Ambiente
 
 | Variável | Obrigatória | Descrição |
 | :--- | :--- | :--- |
-| `CONTACT_RECIPIENT_ADDRESS` | Sim (para envio de contato) | Endereço de e-mail que receberá as solicitações enviadas pelo formulário *"Fale com a gente"*. |
-| `AWS_REGION` | Sim (em uso do SES) | Região AWS utilizada pelo `@aws-sdk/client-ses`. |
-| `AWS_ACCESS_KEY_ID` | Sim (fora de IAM Role) | Chave de acesso AWS com permissão `ses:SendEmail` (consumida automaticamente pela cadeia padrão do AWS SDK). |
-| `AWS_SECRET_ACCESS_KEY` | Sim (fora de IAM Role) | Segredo da chave de acesso AWS (consumido automaticamente pela cadeia padrão do AWS SDK). |
+| `DATABASE_URL` | Sim | String de conexão PostgreSQL utilizada pelo Prisma ORM. |
+| `SESSION_SECRET` | Sim | Segredo usado pelo `jose` para assinar e verificar os tokens JWT de sessão (`HS256`). |
+| `S3_BUCKET_NAME` | Sim | Nome do bucket Amazon S3 onde são armazenadas fotos de perfil, miniaturas e imagens do blog. |
+| `CONTACT_RECIPIENT_ADDRESS` | Sim | E-mail destinatário das mensagens enviadas pelo formulário `POST /api/fale-conosco`. |
+| `AWS_REGION` | Sim | Região AWS para os clientes `@aws-sdk/client-s3` e `@aws-sdk/client-ses`. |
+| `AWS_ACCESS_KEY_ID` | Sim (fora de IAM Role) | Chave de acesso AWS com permissões de S3 e SES. |
+| `AWS_SECRET_ACCESS_KEY` | Sim (fora de IAM Role) | Segredo da chave de acesso AWS. |
 
-> **Observação sobre o Amazon SES:** Caso a conta AWS esteja no modo *Sandbox* do SES, tanto o endereço de destino (`CONTACT_RECIPIENT_ADDRESS`) quanto o endereço remetente (`Source`) informado na requisição precisam estar verificados no Amazon SES.
+4. Sincronize o schema do Prisma com o banco PostgreSQL:
 
-4. Inicie o servidor de desenvolvimento:
+```bash
+npx prisma db push
+```
+
+5. Inicie o servidor de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-5. Acesse no navegador:
+6. Acesse:
    - **Landing Page:** `http://localhost:3000`
+   - **Painel Admin / Login:** `http://localhost:3000/login`
    - **Swagger UI:** `http://localhost:3000/api-docs`
    - **OpenAPI JSON:** `http://localhost:3000/api/docs`
 
-### Scripts Disponíveis
+### Bootstrap do Primeiro Administrador
 
-| Comando | Descrição |
-| :--- | :--- |
-| `npm run dev` | Inicia o servidor de desenvolvimento Next.js com hot-reload. |
-| `npm run build` | Gera o build de produção otimizado (incluindo pré-renderização do `/api/docs`). |
-| `npm run start` | Sobe o servidor Next.js em modo de produção a partir do build gerado. |
-| `npm run lint` | Executa a verificação estática com ESLint (`next lint`). |
+Como o cadastro de administradores (`POST /api/admin`) é protegido por sessão:
+
+1. Ao inicializar um banco PostgreSQL vazio pela primeira vez, comente temporariamente a checagem `if (!(await isAdminAuthenticated()))` em `adminAuthApiMiddleware` (`lib/auth.ts`).
+2. Envie uma requisição `POST /api/admin` criando o primeiro administrador:
+
+```bash
+curl -X POST http://localhost:3000/api/admin \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Administrador Inicial",
+    "role": "Admin",
+    "username": "admin.quark",
+    "password": "SenhaForte@2024",
+    "passwordConfirmation": "SenhaForte@2024"
+  }'
+```
+
+3. Restaure imediatamente a checagem de autenticação em `lib/auth.ts` antes de subir o servidor em produção e faça login em `/login`.
+
+> **Nota sobre cookies em `localhost`:** `lib/session.ts` define `secure: true` no cookie `session`. Navegadores modernos aceitam cookies `Secure` em `http://localhost` (contexto seguro), ou acesse via HTTPS em produção.
 
 ---
 
 ## Deploy em Produção (AWS Elastic Beanstalk)
 
-Para publicar a aplicação no **AWS Elastic Beanstalk**, certifique-se de ter **AWS CLI** e **EB CLI** instalados e configurados:
-
-1. Instale as dependências e gere o build de validação local:
+1. Gere o build local para validação:
 
 ```bash
 npm install
 npm run build
 ```
 
-2. Garanta que `node_modules` não seja enviado no pacote criando `.ebignore` (caso aplicável):
-
-```text
-node_modules
-```
-
-3. Inicialize e publique o ambiente com o EB CLI:
+2. Certifique-se de que `node_modules` está listado em `.ebignore`.
+3. Inicialize e implante no Elastic Beanstalk:
 
 ```bash
 aws configure
@@ -332,15 +336,13 @@ eb create
 eb deploy
 ```
 
-4. Configure no painel ou via CLI do Elastic Beanstalk as variáveis de ambiente de produção:
-   - `CONTACT_RECIPIENT_ADDRESS`
-   - `AWS_REGION` (e credenciais `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`, caso não utilize uma IAM Instance Profile com permissão de envio no SES)
+4. Configure todas as variáveis de ambiente (`DATABASE_URL`, `SESSION_SECRET`, `S3_BUCKET_NAME`, `CONTACT_RECIPIENT_ADDRESS`, `AWS_REGION` e credenciais/IAM Role AWS) no ambiente do Elastic Beanstalk e execute `npx prisma db push` contra o banco de produção.
 
 ---
 
-## Créditos e Contexto do Projeto
+## Créditos
 
-Este projeto foi desenvolvido no ano de **2024** durante o **Programa MedioTec da FACEPE** (Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco), que associou a **ETE Porto Digital** à **Plataforma Quark**.
+Projeto desenvolvido em **2024** durante o **Programa MedioTec da FACEPE** (Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco), que associou a **ETE Porto Digital** à **Plataforma Quark**.
 
-- **Caio Tenório** — Desenvolvimento e arquitetura do projeto ([GitHub](https://github.com/caiomatenorio) / [LinkedIn](https://linkedin.com/in/caiotdearaujo))
-- **Gabriel Vedova** — Desenvolvimento e arquitetura do projeto ([GitHub](https://github.com/gabrielvedova) / [LinkedIn](https://linkedin.com/in/gabrielvedova))
+- **Caio Tenório** — Arquitetura Back-end, APIs REST, Autenticação/Sessões, Prisma ORM, AWS S3/SES, Swagger/OpenAPI e recuperação do painel completo ([GitHub](https://github.com/caiomta) / [LinkedIn](https://linkedin.com/in/caiotdearaujo))
+- **Gabriel Vedova** — Desenvolvimento Front-end, Landing Page e Componentes de Interface ([GitHub](https://github.com/gabrielvedova) / [LinkedIn](https://linkedin.com/in/gabrielvedova))

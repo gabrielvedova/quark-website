@@ -1,4 +1,4 @@
-import getImageUrl from "@/lib/images";
+import getImageUrl from "@/lib/site-images";
 import styles from "./Diferenciais.module.css";
 import "@/app/styles.css";
 

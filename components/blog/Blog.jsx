@@ -8,60 +8,40 @@ import "slick-carousel/slick/slick-theme.css";
 import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
 import "@/app/styles.css";
 import "@/components/blog/slide.css";
-import getImageUrl from "@/lib/images";
 
 export default function Blog() {
-  const headlines = [
-    {
-      title: "Quark - Série Educação do Bom Dia PE",
-      description: "Case de sucesso com a UNICAP",
-      date: "Novembro de 2022",
-      miniatureUrl: getImageUrl("bomDiaPE"),
-      url: "https://www.escolahappen.com.br/post/quark-%C3%A9-destaque-no-bom-dia-pe",
-    },
-    {
-      title: "Case de sucesso na UNICAP",
-      description: "Quark em uma das maiores IES-PE",
-      date: "Outubro de 2022",
-      miniatureUrl: getImageUrl("unicap"),
-      url: "https://portal.unicap.br/-/plataforma-desenvolve-soft-skills-para-jovens",
-    },
-    {
-      title: "Happen no TOP 100 Brasil",
-      description: "",
-      date: "Julho de 2022",
-      miniatureUrl: getImageUrl("top100"),
-      url: "https://www.instagram.com/p/CfHWJtcOnI4/",
-    },
-    {
-      title: "Entrevista Distrito",
-      description: "",
-      date: "Abril de 2021",
-      miniatureUrl: getImageUrl("distrito"),
-      url: "https://www.instagram.com/p/CWbKT3yrT8_/",
-    },
-    {
-      title: "Happen no TOP 6 de startups de Educação",
-      description: "",
-      date: "Julho de 2022",
-      miniatureUrl: getImageUrl("amcham"),
-      url: "https://www.instagram.com/amcham.lab/",
-    },
-  ];
-
+  const [notices, setNotices] = useState([]);
   const [innerWidth, setInnerWidth] = useState(0);
 
   useEffect(() => {
-    setInnerWidth(window.innerWidth);
-    window.addEventListener("resize", () => {
+    const handleResize = () => {
       setInnerWidth(window.innerWidth);
-    });
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener("resize", () => {
-        setInnerWidth(window.innerWidth);
-      });
+      window.removeEventListener("resize", handleResize);
     };
+  }, []);
+
+  useEffect(() => {
+    async function getNotices() {
+      try {
+        const response = await fetch("/api/quark-na-midia");
+        if (!response.ok) {
+          setNotices([]);
+          return;
+        }
+        const payload = await response.json();
+        setNotices(Array.isArray(payload?.data) ? payload.data : []);
+      } catch {
+        setNotices([]);
+      }
+    }
+
+    getNotices();
   }, []);
 
   const NextArrow = (props) => {
@@ -104,7 +84,7 @@ export default function Blog() {
   const settings = {
     dots: false,
     arrows: true,
-    infinite: true,
+    infinite: notices.length > 1,
     slidesToShow: innerWidth < 971 ? 1 : innerWidth < 1300 ? 2 : 3,
     slidesToScroll: 1,
     speed: 500,
@@ -125,24 +105,28 @@ export default function Blog() {
       </div>
       <div className={styles.containerNotices}>
         <Slider {...settings} className={styles.sliderContainer}>
-          {headlines.map((headline, index) => {
+          {notices.map((notice) => {
+            const date = new Date(notice.publishingDate);
+            let formattedDate = date.toLocaleDateString("pt-BR", {
+              month: "long",
+              year: "numeric",
+            });
+            formattedDate = capitalizeFirstLetter(formattedDate);
+
             return (
               <a
-                href={headline.url}
+                href={notice.url}
                 target="_blank"
                 rel="noreferrer"
-                key={index}
+                key={notice.id}
               >
                 <div className={styles.itemSlide} style={{ width: "auto" }}>
                   <div className={styles.notice}>
-                    <img
-                      src={headline.miniatureUrl}
-                      alt="Miniatura da notícia"
-                    />
+                    <img src={notice.miniatureUrl} alt={notice.title} />
                     <div className={styles.noticeContent}>
-                      <h2>{headline.title}</h2>
-                      <p>{headline.description}</p>
-                      <span>{headline.date}</span>
+                      <h2>{notice.title}</h2>
+                      <p>{notice.description}</p>
+                      <span>{formattedDate}</span>
                     </div>
                   </div>
                 </div>

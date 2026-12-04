@@ -1,4 +1,4 @@
-import getImageUrl, { images } from "@/lib/images";
+import getImageUrl, { images } from "@/lib/site-images";
 import styles from "./Patrocinio.module.css";
 
 export default function Patrocinio() {

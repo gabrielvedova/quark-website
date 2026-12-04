@@ -2,7 +2,7 @@
 
 import styles from "./Home.module.css";
 import Slide from "../slide/Slide";
-import getImageUrl from "@/lib/images";
+import getImageUrl from "@/lib/site-images";
 
 export default function Home() {
   const images = [
