@@ -1,0 +1,11 @@
+.wrapper {
+  background-color: #ffffff;
+  min-height: 100vh;
+  padding: 16px 0;
+}
+
+.loading {
+  padding: 32px;
+  text-align: center;
+  font-size: 16px;
+}
